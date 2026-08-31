@@ -362,6 +362,24 @@ def get_today_attendance():
 
 
 # ============================================================
+# GET ALL ATTENDANCE RECORDS
+# ============================================================
+
+def get_all_attendance():
+
+    conn = get_db_connection()
+
+    rows = conn.execute(
+        "SELECT id, name, date, check_in, check_out "
+        "FROM attendance ORDER BY date DESC, check_in DESC"
+    ).fetchall()
+
+    conn.close()
+
+    return [dict(row) for row in rows]
+
+
+# ============================================================
 # TODAY CHECKED-IN COUNT
 # ============================================================
 
@@ -518,6 +536,26 @@ def check_out_person(name):
 # ============================================================
 # HOME PAGE
 # ============================================================
+
+@app.route("/records")
+def records_page():
+
+    return render_template(
+        "records.html"
+    )
+
+
+@app.route("/api/records")
+def api_records():
+
+    records = get_all_attendance()
+
+    return jsonify({
+        "status": "ok",
+        "count": len(records),
+        "records": records
+    })
+
 
 @app.route("/")
 def index():

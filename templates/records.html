@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>All Attendance Records</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f5f7fb;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: auto;
+        padding: 35px 25px 60px;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #2864a8;
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+
+      .page-title {
+        text-align: center;
+        color: #2864a8;
+        font-size: 32px;
+        margin-bottom: 25px;
+      }
+
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 200px;
+        height: 42px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 0 14px;
+        font-size: 15px;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: #2864a8;
+      }
+
+      .refresh-button {
+        background: #2864a8;
+        color: white;
+        border: none;
+        padding: 11px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .refresh-button:hover {
+        background: #1f528d;
+      }
+
+      .table-wrap {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      thead th {
+        background: #2864a8;
+        color: white;
+        text-align: left;
+        padding: 14px 16px;
+        font-size: 14px;
+      }
+
+      tbody td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #eee;
+        font-size: 14px;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr:hover {
+        background: #f8fbff;
+      }
+
+      .status-pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .status-complete {
+        background: #e8f7ed;
+        color: #21743a;
+      }
+
+      .status-pending {
+        background: #fff6e0;
+        color: #a06400;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #888;
+      }
+
+      .loading-state {
+        text-align: center;
+        padding: 40px;
+        color: #888;
+      }
+
+      .record-count {
+        font-size: 14px;
+        color: #666;
+        margin: 10px 0 15px;
+      }
+
+      @media (max-width: 700px) {
+        .container {
+          padding: 20px 15px;
+        }
+
+        thead th,
+        tbody td {
+          padding: 10px 8px;
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <a href="/" class="back-link"> &larr; Back to Home </a>
+
+      <h1 class="page-title">All Attendance Records</h1>
+
+      <div class="toolbar">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search by name or date..."
+          oninput="renderTable()"
+        />
+
+        <button class="refresh-button" onclick="loadRecords()">Refresh</button>
+      </div>
+
+      <div class="record-count" id="recordCount"></div>
+
+      <div class="table-wrap">
+        <table id="recordsTable" style="display: none">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Date</th>
+              <th>Check In</th>
+              <th>Check Out</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody id="recordsBody"></tbody>
+        </table>
+
+        <div id="loadingState" class="loading-state">Loading records...</div>
+
+        <div id="emptyState" class="empty-state" style="display: none">
+          No attendance records found.
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let allRecords = [];
+
+      async function loadRecords() {
+        const table = document.getElementById("recordsTable");
+
+        const loadingState = document.getElementById("loadingState");
+
+        const emptyState = document.getElementById("emptyState");
+
+        table.style.display = "none";
+        emptyState.style.display = "none";
+        loadingState.style.display = "block";
+        loadingState.textContent = "Loading records...";
+
+        try {
+          const response = await fetch("/api/records");
+
+          const data = await response.json();
+
+          if (data.status !== "ok") {
+            loadingState.textContent = "Could not load records.";
+
+            return;
+          }
+
+          allRecords = data.records || [];
+
+          renderTable();
+        } catch (error) {
+          console.error(error);
+
+          loadingState.textContent = "Could not connect to the server.";
+        }
+      }
+
+      function renderTable() {
+        const table = document.getElementById("recordsTable");
+
+        const body = document.getElementById("recordsBody");
+
+        const loadingState = document.getElementById("loadingState");
+
+        const emptyState = document.getElementById("emptyState");
+
+        const recordCount = document.getElementById("recordCount");
+
+        const query = document
+          .getElementById("searchInput")
+          .value.trim()
+          .toLowerCase();
+
+        const filtered = allRecords.filter(function (record) {
+          return (
+            record.name.toLowerCase().includes(query) ||
+            record.date.toLowerCase().includes(query)
+          );
+        });
+
+        body.innerHTML = "";
+
+        loadingState.style.display = "none";
+
+        if (filtered.length === 0) {
+          table.style.display = "none";
+          emptyState.style.display = "block";
+
+          recordCount.textContent = "";
+
+          return;
+        }
+
+        emptyState.style.display = "none";
+        table.style.display = "table";
+
+        recordCount.textContent =
+          filtered.length + " record" + (filtered.length === 1 ? "" : "s");
+
+        filtered.forEach(function (record) {
+          const row = document.createElement("tr");
+
+          const isComplete = record.check_out && record.check_out.length > 0;
+
+          row.innerHTML =
+            "<td>" +
+            escapeHtml(record.name) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(record.date) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(record.check_in || "-") +
+            "</td>" +
+            "<td>" +
+            escapeHtml(record.check_out || "-") +
+            "</td>" +
+            "<td>" +
+            "<span class='status-pill " +
+            (isComplete ? "status-complete" : "status-pending") +
+            "'>" +
+            (isComplete ? "Complete" : "Pending") +
+            "</span>" +
+            "</td>";
+
+          body.appendChild(row);
+        });
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+
+        div.textContent = text;
+
+        return div.innerHTML;
+      }
+
+      window.addEventListener("DOMContentLoaded", loadRecords);
+    </script>
+  </body>
+</html>
