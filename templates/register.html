@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Register Face</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fb;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 35px 25px 60px;
+        }
+
+
+        /* =====================================================
+           TITLE
+        ===================================================== */
+
+        .page-title {
+            text-align: center;
+            color: #2864a8;
+            font-size: 36px;
+            margin-bottom: 30px;
+        }
+
+
+        /* =====================================================
+           REGISTERED COUNT
+        ===================================================== */
+
+        .registered-count-box {
+            background: #e7f0fc;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .registered-number {
+            color: #2864a8;
+            font-size: 50px;
+            font-weight: bold;
+        }
+
+        .registered-label {
+            font-size: 20px;
+            color: #555;
+        }
+
+
+        /* =====================================================
+           REGISTERED PEOPLE
+        ===================================================== */
+
+        .view-button-container {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .view-button {
+            background: #2864a8;
+            color: white;
+            border: 2px solid #f5a900;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .view-button:hover {
+            background: #1f528d;
+        }
+
+        .registered-section {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .registered-section.show {
+            display: block;
+        }
+
+        .registered-section h2 {
+            color: #2864a8;
+            margin-top: 0;
+        }
+
+        .people-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 20px;
+        }
+
+        .person-card {
+            background: white;
+            border: 1px solid #e1e5eb;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow:
+                0 3px 10px
+                rgba(0, 0, 0, 0.08);
+        }
+
+        .person-photo {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #2864a8;
+            margin-bottom: 12px;
+        }
+
+        .person-info h3 {
+            margin: 5px 0;
+            font-size: 19px;
+        }
+
+        .person-info p {
+            color: #777;
+            margin: 0;
+        }
+
+
+        /* =====================================================
+           REGISTER AREA
+        ===================================================== */
+
+        .register-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow:
+                0 4px 15px
+                rgba(0, 0, 0, 0.08);
+        }
+
+        .register-area h2 {
+            color: #2864a8;
+            margin-top: 0;
+        }
+
+
+        /* =====================================================
+           NAME INPUT
+        ===================================================== */
+
+        .name-input {
+            width: 100%;
+            height: 50px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 0 15px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: #2864a8;
+        }
+
+
+        /* =====================================================
+           METHOD TABS
+        ===================================================== */
+
+        .method-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .method-button {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #2864a8;
+            background: white;
+            color: #2864a8;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .method-button.active {
+            background: #2864a8;
+            color: white;
+        }
+
+
+        /* =====================================================
+           CAMERA
+        ===================================================== */
+
+        .method-content {
+            display: none;
+        }
+
+        .method-content.active {
+            display: block;
+        }
+
+        .camera-container {
+            max-width: 600px;
+            margin: auto;
+            background: #111;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 100%;
+            display: block;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+
+        /* =====================================================
+           BUTTON
+        ===================================================== */
+
+        .register-button {
+            display: block;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto 0;
+            padding: 14px;
+            background: #2864a8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .register-button:hover {
+            background: #1f528d;
+        }
+
+        .register-button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+
+        /* =====================================================
+           UPLOAD
+        ===================================================== */
+
+        .upload-box {
+            max-width: 600px;
+            margin: auto;
+            border: 2px dashed #2864a8;
+            border-radius: 12px;
+            padding: 40px 25px;
+            text-align: center;
+            background: #f8fbff;
+        }
+
+        .upload-box h3 {
+            margin-top: 0;
+            color: #2864a8;
+        }
+
+        .upload-box p {
+            color: #777;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .upload-preview {
+            display: none;
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin: 20px auto;
+            border: 4px solid #2864a8;
+        }
+
+
+        /* =====================================================
+           MESSAGE
+        ===================================================== */
+
+        .message {
+            display: none;
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .message.success {
+            display: block;
+            background: #e8f7ed;
+            color: #21743a;
+        }
+
+        .message.error {
+            display: block;
+            background: #fdecec;
+            color: #b42318;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 700px) {
+
+            .people-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+
+            .method-buttons {
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <!-- =====================================================
+         TITLE
+    ====================================================== -->
+
+    <h1 class="page-title">
+        Register New Person
+    </h1>
+
+
+    <!-- =====================================================
+         COUNT
+    ====================================================== -->
+
+    <div class="registered-count-box">
+
+        <div
+            class="registered-number"
+            id="registeredCount"
+        >
+            {{ registered_count }}
+        </div>
+
+        <div class="registered-label">
+            People Registered
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         VIEW PEOPLE
+    ====================================================== -->
+
+    <div class="view-button-container">
+
+        <button
+            class="view-button"
+            onclick="togglePeople()"
+        >
+            View Registered People
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         REGISTERED PEOPLE
+    ====================================================== -->
+
+    <div
+        class="registered-section"
+        id="registeredSection"
+    >
+
+        <h2>
+            Registered People
+        </h2>
+
+
+        <div
+            class="people-grid"
+            id="peopleGrid"
+        >
+
+            {% if registered_people %}
+
+                {% for person in registered_people %}
+
+                <div class="person-card">
+
+                    <img
+                        src="{{ person.image_url }}"
+                        alt="{{ person.name }}"
+                        class="person-photo"
+                    >
+
+                    <div class="person-info">
+
+                        <h3>
+                            {{ person.name }}
+                        </h3>
+
+                        <p>
+                            Registered
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p id="emptyMessage">
+                    No people registered yet.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         REGISTER AREA
+    ====================================================== -->
+
+    <div class="register-area">
+
+        <h2>
+            Add New Person
+        </h2>
+
+
+        <!-- NAME -->
+
+        <input
+            type="text"
+            id="name"
+            class="name-input"
+            placeholder="Enter full name"
+        >
+
+
+        <!-- =================================================
+             METHOD BUTTONS
+        ================================================== -->
+
+        <div class="method-buttons">
+
+            <button
+                class="method-button active"
+                id="cameraTab"
+                onclick="showCamera()"
+            >
+                📷 Use Camera
+            </button>
+
+            <button
+                class="method-button"
+                id="uploadTab"
+                onclick="showUpload()"
+            >
+                🖼️ Upload Image
+            </button>
+
+        </div>
+
+
+        <!-- =================================================
+             CAMERA METHOD
+        ================================================== -->
+
+        <div
+            class="method-content active"
+            id="cameraContent"
+        >
+
+            <div class="camera-container">
+
+                <video
+                    id="video"
+                    autoplay
+                    playsinline
+                ></video>
+
+                <canvas id="canvas"></canvas>
+
+            </div>
+
+
+            <button
+                class="register-button"
+                id="cameraRegisterButton"
+                onclick="registerFromCamera()"
+            >
+                Register Using Camera
+            </button>
+
+        </div>
+
+
+        <!-- =================================================
+             UPLOAD METHOD
+        ================================================== -->
+
+        <div
+            class="method-content"
+            id="uploadContent"
+        >
+
+            <div class="upload-box">
+
+                <h3>
+                    Upload Person's Photo
+                </h3>
+
+                <p>
+                    Upload a clear photo showing one person's face.
+                </p>
+
+                <input
+                    type="file"
+                    id="imageFile"
+                    class="file-input"
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                    onchange="previewImage()"
+                >
+
+
+                <img
+                    id="uploadPreview"
+                    class="upload-preview"
+                    alt="Preview"
+                >
+
+            </div>
+
+
+            <button
+                class="register-button"
+                id="uploadRegisterButton"
+                onclick="registerFromUpload()"
+            >
+                Register Uploaded Image
+            </button>
+
+        </div>
+
+
+        <!-- =================================================
+             MESSAGE
+        ================================================== -->
+
+        <div
+            id="message"
+            class="message"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// ============================================================
+// ELEMENTS
+// ============================================================
+
+const video =
+    document.getElementById("video");
+
+const canvas =
+    document.getElementById("canvas");
+
+const nameInput =
+    document.getElementById("name");
+
+const message =
+    document.getElementById("message");
+
+const registeredCount =
+    document.getElementById("registeredCount");
+
+const peopleGrid =
+    document.getElementById("peopleGrid");
+
+let cameraStream = null;
+
+
+// ============================================================
+// START CAMERA
+// ============================================================
+
+async function startCamera() {
+
+    try {
+
+        cameraStream =
+            await navigator.mediaDevices.getUserMedia({
+
+                video: {
+                    width: {
+                        ideal: 640
+                    },
+
+                    height: {
+                        ideal: 480
+                    },
+
+                    facingMode: "user"
+                },
+
+                audio: false
+
+            });
+
+        video.srcObject =
+            cameraStream;
+
+    }
+
+    catch (error) {
+
+        console.error(
+            error
+        );
+
+        showMessage(
+            "Could not access camera. Please allow camera permission.",
+            "error"
+        );
+
+    }
+
+}
+
+
+// ============================================================
+// SHOW CAMERA
+// ============================================================
+
+function showCamera() {
+
+    document
+        .getElementById("cameraContent")
+        .classList.add("active");
+
+    document
+        .getElementById("uploadContent")
+        .classList.remove("active");
+
+    document
+        .getElementById("cameraTab")
+        .classList.add("active");
+
+    document
+        .getElementById("uploadTab")
+        .classList.remove("active");
+
+}
+
+
+// ============================================================
+// SHOW UPLOAD
+// ============================================================
+
+function showUpload() {
+
+    document
+        .getElementById("cameraContent")
+        .classList.remove("active");
+
+    document
+        .getElementById("uploadContent")
+        .classList.add("active");
+
+    document
+        .getElementById("cameraTab")
+        .classList.remove("active");
+
+    document
+        .getElementById("uploadTab")
+        .classList.add("active");
+
+}
+
+
+// ============================================================
+// TOGGLE PEOPLE
+// ============================================================
+
+function togglePeople() {
+
+    const section =
+        document.getElementById(
+            "registeredSection"
+        );
+
+    section.classList.toggle(
+        "show"
+    );
+
+}
+
+
+// ============================================================
+// SHOW MESSAGE
+// ============================================================
+
+function showMessage(
+    text,
+    type
+) {
+
+    message.textContent =
+        text;
+
+    message.className =
+        "message " + type;
+
+}
+
+
+// ============================================================
+// HIDE MESSAGE
+// ============================================================
+
+function hideMessage() {
+
+    message.textContent = "";
+
+    message.className =
+        "message";
+
+}
+
+
+// ============================================================
+// REGISTER FROM CAMERA
+// ============================================================
+
+async function registerFromCamera() {
+
+    hideMessage();
+
+    const name =
+        nameInput.value.trim();
+
+
+    if (!name) {
+
+        showMessage(
+            "Please enter the person's name.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    if (
+        !cameraStream ||
+        video.readyState < 2
+    ) {
+
+        showMessage(
+            "Camera is not ready.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    // Capture image
+
+    const width =
+        video.videoWidth;
+
+    const height =
+        video.videoHeight;
+
+    canvas.width =
+        width;
+
+    canvas.height =
+        height;
+
+    const context =
+        canvas.getContext("2d");
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        width,
+        height
+    );
+
+    const imageData =
+        canvas.toDataURL(
+            "image/jpeg",
+            0.90
+        );
+
+
+    const button =
+        document.getElementById(
+            "cameraRegisterButton"
+        );
+
+    button.disabled =
+        true;
+
+    button.textContent =
+        "Registering...";
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/register",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        name:
+                            name,
+
+                        image:
+                            imageData
+
+                    })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            result.status ===
+            "registered"
+        ) {
+
+            showMessage(
+                result.message,
+                "success"
+            );
+
+            updateRegisteredPeople(
+                result.name,
+                result.image_url,
+                result.total_known
+            );
+
+            nameInput.value = "";
+
+        }
+
+        else {
+
+            showMessage(
+                result.message,
+                "error"
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(
+            error
+        );
+
+        showMessage(
+            "Could not connect to the server.",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        button.disabled =
+            false;
+
+        button.textContent =
+            "Register Using Camera";
+
+    }
+
+}
+
+
+// ============================================================
+// IMAGE PREVIEW
+// ============================================================
+
+function previewImage() {
+
+    const file =
+        document.getElementById(
+            "imageFile"
+        ).files[0];
+
+    const preview =
+        document.getElementById(
+            "uploadPreview"
+        );
+
+
+    if (!file) {
+
+        preview.style.display =
+            "none";
+
+        return;
+
+    }
+
+
+    const reader =
+        new FileReader();
+
+
+    reader.onload =
+        function(event) {
+
+            preview.src =
+                event.target.result;
+
+            preview.style.display =
+                "block";
+
+        };
+
+
+    reader.readAsDataURL(
+        file
+    );
+
+}
+
+
+// ============================================================
+// REGISTER FROM UPLOADED IMAGE
+// ============================================================
+
+async function registerFromUpload() {
+
+    hideMessage();
+
+
+    const name =
+        nameInput.value.trim();
+
+
+    if (!name) {
+
+        showMessage(
+            "Please enter the person's name.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const file =
+        document.getElementById(
+            "imageFile"
+        ).files[0];
+
+
+    if (!file) {
+
+        showMessage(
+            "Please select an image.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const button =
+        document.getElementById(
+            "uploadRegisterButton"
+        );
+
+
+    button.disabled =
+        true;
+
+    button.textContent =
+        "Uploading...";
+
+
+    try {
+
+        const formData =
+            new FormData();
+
+
+        formData.append(
+            "name",
+            name
+        );
+
+
+        formData.append(
+            "image",
+            file
+        );
+
+
+        const response =
+            await fetch(
+                "/register_upload",
+                {
+
+                    method: "POST",
+
+                    body: formData
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            result.status ===
+            "registered"
+        ) {
+
+            showMessage(
+                result.message,
+                "success"
+            );
+
+
+            updateRegisteredPeople(
+                result.name,
+                result.image_url,
+                result.total_known
+            );
+
+
+            // Clear fields
+
+            nameInput.value = "";
+
+            document.getElementById(
+                "imageFile"
+            ).value = "";
+
+            document.getElementById(
+                "uploadPreview"
+            ).style.display = "none";
+
+        }
+
+        else {
+
+            showMessage(
+                result.message,
+                "error"
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(
+            error
+        );
+
+        showMessage(
+            "Could not connect to the server.",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        button.disabled =
+            false;
+
+        button.textContent =
+            "Register Uploaded Image";
+
+    }
+
+}
+
+
+// ============================================================
+// UPDATE REGISTERED PEOPLE
+// ============================================================
+
+function updateRegisteredPeople(
+    name,
+    imageUrl,
+    totalKnown
+) {
+
+    registeredCount.textContent =
+        totalKnown;
+
+
+    // Remove empty message
+
+    const emptyMessage =
+        document.getElementById(
+            "emptyMessage"
+        );
+
+    if (emptyMessage) {
+
+        emptyMessage.remove();
+
+    }
+
+
+    // Create card
+
+    const card =
+        document.createElement(
+            "div"
+        );
+
+    card.className =
+        "person-card";
+
+
+    const image =
+        document.createElement(
+            "img"
+        );
+
+    image.src =
+        imageUrl;
+
+    image.alt =
+        name;
+
+    image.className =
+        "person-photo";
+
+
+    const info =
+        document.createElement(
+            "div"
+        );
+
+    info.className =
+        "person-info";
+
+
+    const heading =
+        document.createElement(
+            "h3"
+        );
+
+    heading.textContent =
+        name;
+
+
+    const status =
+        document.createElement(
+            "p"
+        );
+
+    status.textContent =
+        "Registered";
+
+
+    info.appendChild(
+        heading
+    );
+
+    info.appendChild(
+        status
+    );
+
+
+    card.appendChild(
+        image
+    );
+
+    card.appendChild(
+        info
+    );
+
+
+    peopleGrid.appendChild(
+        card
+    );
+
+
+    // Automatically show people
+
+    document
+        .getElementById(
+            "registeredSection"
+        )
+        .classList.add(
+            "show"
+        );
+
+}
+
+
+// ============================================================
+// START CAMERA
+// ============================================================
+
+window.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        startCamera();
+
+    }
+);
+
+
+// ============================================================
+// STOP CAMERA
+// ============================================================
+
+window.addEventListener(
+    "beforeunload",
+    function() {
+
+        if (cameraStream) {
+
+            cameraStream
+                .getTracks()
+                .forEach(
+                    function(track) {
+
+                        track.stop();
+
+                    }
+                );
+
+        }
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>
