@@ -1,6 +1,6 @@
 import os
 import re
-import csv
+import sqlite3
 import base64
 from datetime import datetime
 
@@ -28,12 +28,41 @@ app = Flask(__name__)
 # ============================================================
 
 KNOWN_FACES_DIR = "known_faces"
-LOG_FILE = "attendance_log.csv"
+DB_FILE = "attendance.db"
 
 FACE_SIZE = (200, 200)
 
 # Lower LBPH distance = better match
 CONFIDENCE_THRESHOLD = 65
+
+
+# ============================================================
+# DATABASE (SQLite)
+# ============================================================
+
+def get_db_connection():
+    conn = sqlite3.connect(DB_FILE)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+
+    conn = get_db_connection()
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS attendance (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            date TEXT NOT NULL,
+            check_in TEXT,
+            check_out TEXT,
+            UNIQUE(name, date)
+        )
+    """)
+
+    conn.commit()
+    conn.close()
 
 
 # ============================================================
@@ -319,41 +348,17 @@ def get_today_attendance():
         "%Y-%m-%d"
     )
 
-    records = []
+    conn = get_db_connection()
 
-    if not os.path.exists(LOG_FILE):
+    rows = conn.execute(
+        "SELECT name, date, check_in, check_out "
+        "FROM attendance WHERE date = ? ORDER BY check_in",
+        (today,)
+    ).fetchall()
 
-        return records
+    conn.close()
 
-    with open(
-        LOG_FILE,
-        newline="",
-        encoding="utf-8"
-    ) as file:
-
-        reader = csv.DictReader(file)
-
-        for row in reader:
-
-            if row.get("date") == today:
-
-                records.append({
-
-                    "name":
-                        row.get("name", ""),
-
-                    "date":
-                        row.get("date", ""),
-
-                    "check_in":
-                        row.get("check_in", ""),
-
-                    "check_out":
-                        row.get("check_out", "")
-
-                })
-
-    return records
+    return [dict(row) for row in rows]
 
 
 # ============================================================
@@ -366,34 +371,17 @@ def get_today_checked_in_count():
         "%Y-%m-%d"
     )
 
-    checked_in_people = set()
+    conn = get_db_connection()
 
-    if not os.path.exists(LOG_FILE):
+    row = conn.execute(
+        "SELECT COUNT(DISTINCT name) AS count FROM attendance "
+        "WHERE date = ? AND check_in IS NOT NULL AND check_in != ''",
+        (today,)
+    ).fetchone()
 
-        return 0
+    conn.close()
 
-    with open(
-        LOG_FILE,
-        newline="",
-        encoding="utf-8"
-    ) as file:
-
-        reader = csv.DictReader(file)
-
-        for row in reader:
-
-            if (
-                row.get("date") == today
-                and row.get("check_in")
-            ):
-
-                checked_in_people.add(
-                    row.get("name")
-                )
-
-    return len(
-        checked_in_people
-    )
+    return row["count"] if row else 0
 
 
 # ============================================================
@@ -406,28 +394,17 @@ def get_today_record(name):
         "%Y-%m-%d"
     )
 
-    if not os.path.exists(LOG_FILE):
+    conn = get_db_connection()
 
-        return None
+    row = conn.execute(
+        "SELECT name, date, check_in, check_out FROM attendance "
+        "WHERE name = ? AND date = ?",
+        (name, today)
+    ).fetchone()
 
-    with open(
-        LOG_FILE,
-        newline="",
-        encoding="utf-8"
-    ) as file:
+    conn.close()
 
-        reader = csv.DictReader(file)
-
-        for row in reader:
-
-            if (
-                row.get("name") == name
-                and row.get("date") == today
-            ):
-
-                return row
-
-    return None
+    return dict(row) if row else None
 
 
 # ============================================================
@@ -458,39 +435,16 @@ def check_in_person(name):
             "check_out": existing.get("check_out", "")
         }
 
-    file_exists = os.path.exists(
-        LOG_FILE
+    conn = get_db_connection()
+
+    conn.execute(
+        "INSERT INTO attendance (name, date, check_in, check_out) "
+        "VALUES (?, ?, ?, ?)",
+        (name, today, current_time, "")
     )
 
-    is_empty = (
-        not file_exists
-        or os.path.getsize(LOG_FILE) == 0
-    )
-
-    with open(
-        LOG_FILE,
-        "a",
-        newline="",
-        encoding="utf-8"
-    ) as file:
-
-        writer = csv.writer(file)
-
-        if is_empty:
-
-            writer.writerow([
-                "name",
-                "date",
-                "check_in",
-                "check_out"
-            ])
-
-        writer.writerow([
-            name,
-            today,
-            current_time,
-            ""
-        ])
+    conn.commit()
+    conn.close()
 
     return {
         "success": True,
@@ -515,111 +469,49 @@ def check_out_person(name):
         "%H:%M:%S"
     )
 
-    if not os.path.exists(LOG_FILE):
+    conn = get_db_connection()
+
+    row = conn.execute(
+        "SELECT name, date, check_in, check_out FROM attendance "
+        "WHERE name = ? AND date = ?",
+        (name, today)
+    ).fetchone()
+
+    if row is None:
+
+        conn.close()
 
         return {
             "status": "no_check_in"
         }
 
-    with open(
-        LOG_FILE,
-        newline="",
-        encoding="utf-8"
-    ) as file:
+    check_in_time = row["check_in"] or ""
+    check_out_time = row["check_out"] or ""
 
-        reader = csv.DictReader(file)
+    if check_out_time:
 
-        rows = list(reader)
-
-    found = False
-
-    check_in_time = ""
-
-    check_out_time = ""
-
-    for row in rows:
-
-        if (
-            row.get("name") == name
-            and row.get("date") == today
-        ):
-
-            found = True
-
-            check_in_time = row.get(
-                "check_in",
-                ""
-            )
-
-            check_out_time = row.get(
-                "check_out",
-                ""
-            )
-
-            if check_out_time:
-
-                return {
-                    "status":
-                        "already_checked_out",
-
-                    "date":
-                        today,
-
-                    "check_in":
-                        check_in_time,
-
-                    "check_out":
-                        check_out_time
-                }
-
-            row["check_out"] = current_time
-
-            check_out_time = current_time
-
-            break
-
-    if not found:
+        conn.close()
 
         return {
-            "status":
-                "no_check_in"
+            "status": "already_checked_out",
+            "date": today,
+            "check_in": check_in_time,
+            "check_out": check_out_time
         }
 
-    with open(
-        LOG_FILE,
-        "w",
-        newline="",
-        encoding="utf-8"
-    ) as file:
+    conn.execute(
+        "UPDATE attendance SET check_out = ? WHERE name = ? AND date = ?",
+        (current_time, name, today)
+    )
 
-        fieldnames = [
-            "name",
-            "date",
-            "check_in",
-            "check_out"
-        ]
-
-        writer = csv.DictWriter(
-            file,
-            fieldnames=fieldnames
-        )
-
-        writer.writeheader()
-
-        writer.writerows(rows)
+    conn.commit()
+    conn.close()
 
     return {
-        "status":
-            "checked_out",
-
-        "date":
-            today,
-
-        "check_in":
-            check_in_time,
-
-        "check_out":
-            check_out_time
+        "status": "checked_out",
+        "date": today,
+        "check_in": check_in_time,
+        "check_out": current_time
     }
 
 
@@ -645,17 +537,13 @@ def index():
     return render_template(
         "index.html",
 
-        checked_in_count=
-            checked_in_count,
+        checked_in_count=checked_in_count,
 
-        attendance=
-            attendance,
+        attendance=attendance,
 
-        registered_people=
-            registered_people,
+        registered_people=registered_people,
 
-        registered_count=
-            len(registered_people)
+        registered_count=len(registered_people)
     )
 
 
@@ -673,11 +561,9 @@ def register_page():
     return render_template(
         "register.html",
 
-        registered_count=
-            len(registered_people),
+        registered_count=len(registered_people),
 
-        registered_people=
-            registered_people
+        registered_people=registered_people
     )
 
 
@@ -1264,7 +1150,6 @@ def attendance():
                     f"Welcome, {name}! Check-in recorded."
             })
 
-
         # ====================================================
         # CHECK OUT
         # ====================================================
@@ -1379,16 +1264,23 @@ def attendance():
 
 if __name__ == "__main__":
 
+    init_db()
+
     train_from_known_faces()
 
     print()
     print("=" * 60)
-    print("AI ATTENDANCE SYSTEM")
+    print("AI ATTENDANCE SYSTEM (SQLite)")
     print("=" * 60)
 
     print(
         "Haar Cascade:",
         CASCADE_PATH
+    )
+
+    print(
+        "Database:",
+        DB_FILE
     )
 
     print(
