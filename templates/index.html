@@ -1,794 +1,482 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
 
-<head>
-
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>AI Attendance</title>
 
-
     <style>
+      * {
+        box-sizing: border-box;
+      }
 
-        * {
-            box-sizing: border-box;
-        }
+      body {
+        font-family: Arial, sans-serif;
 
+        background: #f4f4f7;
 
-        body {
+        margin: 0;
 
-            font-family: Arial, sans-serif;
+        padding: 40px;
+      }
 
-            background: #f4f4f7;
+      .container {
+        max-width: 950px;
 
-            margin: 0;
+        margin: 0 auto;
 
-            padding: 40px;
+        background: white;
 
-        }
+        padding: 35px 40px;
 
+        border-radius: 12px;
 
-        .container {
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      }
 
-            max-width: 950px;
+      h1 {
+        text-align: center;
 
-            margin: 0 auto;
+        color: #2563a8;
 
-            background: white;
+        margin-bottom: 25px;
+      }
 
-            padding: 35px 40px;
-
-            border-radius: 12px;
-
-            box-shadow:
-                0 2px 12px rgba(
-                    0,
-                    0,
-                    0,
-                    0.08
-                );
-
-        }
-
-
-        h1 {
-
-            text-align: center;
-
-            color: #2563a8;
-
-            margin-bottom: 25px;
-
-        }
-
-
-        /* =========================================
+      /* =========================================
            COUNT
         ========================================= */
 
-        .count-box {
+      .count-box {
+        background: #e8f0fb;
 
-            background: #e8f0fb;
+        border-radius: 12px;
 
-            border-radius: 12px;
+        padding: 20px;
 
-            padding: 20px;
+        text-align: center;
 
-            text-align: center;
+        margin-bottom: 30px;
+      }
 
-            margin-bottom: 30px;
+      .count-number {
+        font-size: 50px;
 
-        }
+        font-weight: bold;
 
+        color: #2563a8;
+      }
 
-        .count-number {
+      .count-label {
+        color: #555;
 
-            font-size: 50px;
+        font-size: 17px;
+      }
 
-            font-weight: bold;
-
-            color: #2563a8;
-
-        }
-
-
-        .count-label {
-
-            color: #555;
-
-            font-size: 17px;
-
-        }
-
-
-        /* =========================================
+      /* =========================================
            CAMERA
         ========================================= */
 
-        .camera-section {
+      .camera-section {
+        text-align: center;
+      }
 
-            text-align: center;
+      video {
+        width: 100%;
 
-        }
+        max-width: 450px;
 
+        border-radius: 10px;
 
-        video {
+        background: #000;
 
-            width: 100%;
+        transform: scaleX(-1);
+      }
 
-            max-width: 450px;
+      canvas {
+        display: none;
+      }
 
-            border-radius: 10px;
-
-            background: #000;
-
-            transform: scaleX(-1);
-
-        }
-
-
-        canvas {
-
-            display: none;
-
-        }
-
-
-        /* =========================================
+      /* =========================================
            BUTTONS
         ========================================= */
 
-        .buttons {
+      .buttons {
+        margin-top: 20px;
+      }
 
-            margin-top: 20px;
+      button {
+        border: none;
 
-        }
+        color: white;
 
+        padding: 13px 30px;
 
-        button {
+        border-radius: 7px;
 
-            border: none;
+        cursor: pointer;
 
-            color: white;
+        font-size: 16px;
 
-            padding: 13px 30px;
+        margin: 5px;
+      }
 
-            border-radius: 7px;
+      #checkInBtn {
+        background: #2563a8;
+      }
 
-            cursor: pointer;
+      #checkInBtn:hover {
+        background: #1d4f88;
+      }
 
-            font-size: 16px;
+      #checkOutBtn {
+        background: #d97706;
+      }
 
-            margin: 5px;
+      #checkOutBtn:hover {
+        background: #b45309;
+      }
 
-        }
+      button:disabled {
+        background: #999 !important;
 
+        cursor: not-allowed;
+      }
 
-        #checkInBtn {
-
-            background: #2563a8;
-
-        }
-
-
-        #checkInBtn:hover {
-
-            background: #1d4f88;
-
-        }
-
-
-        #checkOutBtn {
-
-            background: #d97706;
-
-        }
-
-
-        #checkOutBtn:hover {
-
-            background: #b45309;
-
-        }
-
-
-        button:disabled {
-
-            background: #999 !important;
-
-            cursor: not-allowed;
-
-        }
-
-
-        /* =========================================
+      /* =========================================
            RESULT
         ========================================= */
 
-        #result {
+      #result {
+        display: none;
 
-            display: none;
+        margin-top: 20px;
 
-            margin-top: 20px;
+        padding: 15px;
 
-            padding: 15px;
+        border-radius: 8px;
 
-            border-radius: 8px;
+        font-size: 15px;
 
-            font-size: 15px;
+        font-weight: bold;
 
-            font-weight: bold;
+        text-align: center;
+      }
 
-            text-align: center;
+      .success {
+        background: #e8f5e9;
 
-        }
+        color: #2e7d32;
+      }
 
+      .warning {
+        background: #fff3cd;
 
-        .success {
+        color: #856404;
+      }
 
-            background: #e8f5e9;
+      .error {
+        background: #fdecea;
 
-            color: #2e7d32;
+        color: #c62828;
+      }
 
-        }
-
-
-        .warning {
-
-            background: #fff3cd;
-
-            color: #856404;
-
-        }
-
-
-        .error {
-
-            background: #fdecea;
-
-            color: #c62828;
-
-        }
-
-
-        /* =========================================
+      /* =========================================
            ATTENDANCE
         ========================================= */
 
-        .attendance-section {
+      .attendance-section {
+        margin-top: 35px;
+      }
 
-            margin-top: 35px;
+      .attendance-section h2 {
+        color: #2563a8;
 
-        }
+        margin-bottom: 15px;
+      }
 
+      .table-container {
+        overflow-x: auto;
+      }
 
-        .attendance-section h2 {
+      table {
+        width: 100%;
 
-            color: #2563a8;
+        border-collapse: collapse;
+      }
 
-            margin-bottom: 15px;
+      th {
+        background: #2563a8;
 
-        }
+        color: white;
 
+        padding: 14px;
 
-        .table-container {
+        text-align: left;
+      }
 
-            overflow-x: auto;
+      td {
+        padding: 14px;
 
-        }
+        border-bottom: 1px solid #ddd;
+      }
 
+      tr:hover {
+        background: #f8fafc;
+      }
 
-        table {
+      .checked-out {
+        color: #2e7d32;
 
-            width: 100%;
+        font-weight: bold;
+      }
 
-            border-collapse: collapse;
+      .not-checked-out {
+        color: #999;
+      }
 
-        }
+      .no-data {
+        text-align: center;
 
+        color: #777;
 
-        th {
+        padding: 25px;
+      }
 
-            background: #2563a8;
-
-            color: white;
-
-            padding: 14px;
-
-            text-align: left;
-
-        }
-
-
-        td {
-
-            padding: 14px;
-
-            border-bottom: 1px solid #ddd;
-
-        }
-
-
-        tr:hover {
-
-            background: #f8fafc;
-
-        }
-
-
-        .checked-out {
-
-            color: #2e7d32;
-
-            font-weight: bold;
-
-        }
-
-
-        .not-checked-out {
-
-            color: #999;
-
-        }
-
-
-        .no-data {
-
-            text-align: center;
-
-            color: #777;
-
-            padding: 25px;
-
-        }
-
-
-        /* =========================================
+      /* =========================================
            REGISTER
         ========================================= */
 
-        .register-link {
+      .register-link {
+        text-align: center;
 
-            text-align: center;
+        margin-top: 30px;
+      }
 
-            margin-top: 30px;
+      .register-link a {
+        color: #2563a8;
 
-        }
+        text-decoration: none;
 
+        font-weight: bold;
+      }
 
-        .register-link a {
-
-            color: #2563a8;
-
-            text-decoration: none;
-
-            font-weight: bold;
-
-        }
-
-
-        .register-link a:hover {
-
-            text-decoration: underline;
-
-        }
-
+      .register-link a:hover {
+        text-decoration: underline;
+      }
     </style>
+  </head>
 
-</head>
+  <body>
+    <div class="container">
+      <h1>AI Attendance</h1>
 
-
-<body>
-
-
-<div class="container">
-
-
-    <h1>
-        AI Attendance
-    </h1>
-
-
-    <!-- =========================================
+      <!-- =========================================
          COUNT
     ========================================= -->
 
-    <div class="count-box">
-
-        <div
-            class="count-number"
-            id="checkedInCount"
-        >
-
-            {{ checked_in_count }}
-
+      <div class="count-box">
+        <div class="count-number" id="checkedInCount">
+          {{ checked_in_count }}
         </div>
 
+        <div class="count-label">People Checked In Today</div>
+      </div>
 
-        <div class="count-label">
-
-            People Checked In Today
-
-        </div>
-
-    </div>
-
-
-    <!-- =========================================
+      <!-- =========================================
          CAMERA
     ========================================= -->
 
-    <div class="camera-section">
-
-        <video
-            id="video"
-            autoplay
-            playsinline
-        ></video>
-
+      <div class="camera-section">
+        <video id="video" autoplay playsinline></video>
 
         <canvas id="canvas"></canvas>
 
-
         <div class="buttons">
+          <button id="checkInBtn" onclick="markAttendance('check_in')">
+            Check In
+          </button>
 
-            <button
-                id="checkInBtn"
-                onclick="markAttendance('check_in')"
-            >
-
-                Check In
-
-            </button>
-
-
-            <button
-                id="checkOutBtn"
-                onclick="markAttendance('check_out')"
-            >
-
-                Check Out
-
-            </button>
-
+          <button id="checkOutBtn" onclick="markAttendance('check_out')">
+            Check Out
+          </button>
         </div>
+      </div>
 
-    </div>
-
-
-    <!-- =========================================
+      <!-- =========================================
          RESULT
     ========================================= -->
 
-    <div id="result"></div>
+      <div id="result"></div>
 
-
-    <!-- =========================================
+      <!-- =========================================
          ATTENDANCE TABLE
     ========================================= -->
 
-    <div class="attendance-section">
-
-        <h2>
-            Today's Attendance
-        </h2>
-
+      <div class="attendance-section">
+        <h2>Today's Attendance</h2>
 
         <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
 
-            <table>
+                <th>Date</th>
 
-                <thead>
+                <th>Check In</th>
 
-                    <tr>
+                <th>Check Out</th>
+              </tr>
+            </thead>
 
-                        <th>
-                            Name
-                        </th>
+            <tbody id="attendanceBody">
+              {% for person in attendance %}
 
-                        <th>
-                            Date
-                        </th>
+              <tr>
+                <td>{{ person.name }}</td>
 
-                        <th>
-                            Check In
-                        </th>
+                <td>{{ person.date }}</td>
 
-                        <th>
-                            Check Out
-                        </th>
+                <td>{{ person.check_in }}</td>
 
-                    </tr>
+                <td>
+                  {% if person.check_out %}
 
-                </thead>
+                  <span class="checked-out"> {{ person.check_out }} </span>
 
+                  {% else %}
 
-                <tbody id="attendanceBody">
+                  <span class="not-checked-out"> Not checked out </span>
 
+                  {% endif %}
+                </td>
+              </tr>
 
-                    {% for person in attendance %}
+              {% else %}
 
-                    <tr>
+              <tr>
+                <td colspan="4" class="no-data">
+                  No attendance records today.
+                </td>
+              </tr>
 
-                        <td>
-                            {{ person.name }}
-                        </td>
-
-                        <td>
-                            {{ person.date }}
-                        </td>
-
-                        <td>
-                            {{ person.check_in }}
-                        </td>
-
-                        <td>
-
-                            {% if person.check_out %}
-
-                            <span class="checked-out">
-
-                                {{ person.check_out }}
-
-                            </span>
-
-                            {% else %}
-
-                            <span class="not-checked-out">
-
-                                Not checked out
-
-                            </span>
-
-                            {% endif %}
-
-                        </td>
-
-                    </tr>
-
-                    {% else %}
-
-                    <tr>
-
-                        <td
-                            colspan="4"
-                            class="no-data"
-                        >
-
-                            No attendance records today.
-
-                        </td>
-
-                    </tr>
-
-                    {% endfor %}
-
-
-                </tbody>
-
-            </table>
-
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
+      </div>
 
-    </div>
-
-
-    <!-- =========================================
+      <!-- =========================================
          REGISTER
     ========================================= -->
 
-    <div class="register-link">
-
-        <a href="/register">
-
-            + New Register
-
-        </a>
-
+      <div class="register-link">
+        <a href="/register"> + New Register </a>
+      </div>
     </div>
 
+    <script>
+      // ==================================================
+      // ELEMENTS
+      // ==================================================
 
-</div>
+      const video = document.getElementById("video");
 
+      const canvas = document.getElementById("canvas");
 
+      const result = document.getElementById("result");
 
-<script>
+      const checkInBtn = document.getElementById("checkInBtn");
 
+      const checkOutBtn = document.getElementById("checkOutBtn");
 
-// ==================================================
-// ELEMENTS
-// ==================================================
+      const checkedInCount = document.getElementById("checkedInCount");
 
-const video =
-    document.getElementById(
-        "video"
-    );
+      const attendanceBody = document.getElementById("attendanceBody");
 
+      // ==================================================
+      // CAMERA
+      // ==================================================
 
-const canvas =
-    document.getElementById(
-        "canvas"
-    );
+      navigator.mediaDevices
+        .getUserMedia({
+          video: true,
+        })
 
+        .then(function (stream) {
+          video.srcObject = stream;
+        })
 
-const result =
-    document.getElementById(
-        "result"
-    );
+        .catch(function (error) {
+          showResult(
+            "Could not access webcam: " + error.message,
 
+            "error",
+          );
+        });
 
-const checkInBtn =
-    document.getElementById(
-        "checkInBtn"
-    );
+      // ==================================================
+      // SHOW RESULT
+      // ==================================================
 
+      function showResult(message, type) {
+        result.style.display = "block";
 
-const checkOutBtn =
-    document.getElementById(
-        "checkOutBtn"
-    );
+        result.className = type;
 
+        result.innerText = message;
+      }
 
-const checkedInCount =
-    document.getElementById(
-        "checkedInCount"
-    );
+      // ==================================================
+      // FIND EXISTING ROW
+      // ==================================================
 
+      function findPersonRow(name) {
+        const rows = attendanceBody.querySelectorAll("tr");
 
-const attendanceBody =
-    document.getElementById(
-        "attendanceBody"
-    );
+        for (let i = 0; i < rows.length; i++) {
+          const firstCell = rows[i].querySelector("td");
 
-
-// ==================================================
-// CAMERA
-// ==================================================
-
-navigator.mediaDevices
-    .getUserMedia({
-        video: true
-    })
-
-    .then(function(stream) {
-
-        video.srcObject =
-            stream;
-
-    })
-
-    .catch(function(error) {
-
-        showResult(
-
-            "Could not access webcam: " +
-            error.message,
-
-            "error"
-
-        );
-
-    });
-
-
-// ==================================================
-// SHOW RESULT
-// ==================================================
-
-function showResult(
-    message,
-    type
-) {
-
-    result.style.display =
-        "block";
-
-    result.className =
-        type;
-
-    result.innerText =
-        message;
-
-}
-
-
-// ==================================================
-// FIND EXISTING ROW
-// ==================================================
-
-function findPersonRow(name) {
-
-    const rows =
-        attendanceBody.querySelectorAll(
-            "tr"
-        );
-
-    for (
-        let i = 0;
-        i < rows.length;
-        i++
-    ) {
-
-        const firstCell =
-            rows[i].querySelector(
-                "td"
-            );
-
-        if (
+          if (
             firstCell &&
-            firstCell.innerText
-                .trim()
-                .toLowerCase() ===
-            name.toLowerCase()
-        ) {
-
+            firstCell.innerText.trim().toLowerCase() === name.toLowerCase()
+          ) {
             return rows[i];
-
+          }
         }
 
-    }
+        return null;
+      }
 
-    return null;
-}
+      // ==================================================
+      // UPDATE TABLE
+      // ==================================================
 
+      function updateAttendanceTable(data) {
+        // Remove empty message
 
-// ==================================================
-// UPDATE TABLE
-// ==================================================
+        const noData = attendanceBody.querySelector(".no-data");
 
-function updateAttendanceTable(
-    data
-) {
-
-    // Remove empty message
-
-    const noData =
-        attendanceBody.querySelector(
-            ".no-data"
-        );
-
-    if (noData) {
-
-        noData.parentElement.remove();
-
-    }
-
-
-    let row =
-        findPersonRow(
-            data.name
-        );
-
-
-    // ==============================================
-    // CHECK IN
-    // ==============================================
-
-    if (
-        data.status ===
-        "checked_in"
-    ) {
-
-        if (!row) {
-
-            row =
-                document.createElement(
-                    "tr"
-                );
-
-            attendanceBody.appendChild(
-                row
-            );
-
+        if (noData) {
+          noData.parentElement.remove();
         }
 
+        let row = findPersonRow(data.name);
 
-        row.innerHTML = `
+        // ==============================================
+        // CHECK IN
+        // ==============================================
+
+        if (data.status === "checked_in") {
+          if (!row) {
+            row = document.createElement("tr");
+
+            attendanceBody.appendChild(row);
+          }
+
+          row.innerHTML = `
 
             <td>
                 ${data.name}
@@ -809,34 +497,20 @@ function updateAttendanceTable(
             </td>
 
         `;
-
-    }
-
-
-    // ==============================================
-    // CHECK OUT
-    // ==============================================
-
-    if (
-        data.status ===
-        "checked_out"
-    ) {
-
-        if (!row) {
-
-            row =
-                document.createElement(
-                    "tr"
-                );
-
-            attendanceBody.appendChild(
-                row
-            );
-
         }
 
+        // ==============================================
+        // CHECK OUT
+        // ==============================================
 
-        row.innerHTML = `
+        if (data.status === "checked_out") {
+          if (!row) {
+            row = document.createElement("tr");
+
+            attendanceBody.appendChild(row);
+          }
+
+          row.innerHTML = `
 
             <td>
                 ${data.name}
@@ -861,383 +535,212 @@ function updateAttendanceTable(
             </td>
 
         `;
+        }
+      }
 
-    }
+      // ==================================================
+      // MARK ATTENDANCE
+      // ==================================================
 
-}
+      function markAttendance(action) {
+        // Camera ready?
 
-
-// ==================================================
-// MARK ATTENDANCE
-// ==================================================
-
-function markAttendance(
-    action
-) {
-
-    // Camera ready?
-
-    if (
-        !video.videoWidth ||
-        !video.videoHeight
-    ) {
-
-        showResult(
-
+        if (!video.videoWidth || !video.videoHeight) {
+          showResult(
             "Camera is not ready yet. Please wait.",
 
-            "error"
+            "error",
+          );
 
+          return;
+        }
+
+        // Capture image
+
+        canvas.width = video.videoWidth;
+
+        canvas.height = video.videoHeight;
+
+        const context = canvas.getContext("2d");
+
+        context.drawImage(
+          video,
+
+          0,
+
+          0,
         );
 
-        return;
+        const imageData = canvas.toDataURL("image/jpeg");
 
-    }
+        // Disable buttons
 
+        checkInBtn.disabled = true;
 
-    // Capture image
+        checkOutBtn.disabled = true;
 
-    canvas.width =
-        video.videoWidth;
+        // Loading
 
-    canvas.height =
-        video.videoHeight;
+        if (action === "check_in") {
+          showResult("Checking in...", "warning");
+        } else {
+          showResult("Checking out...", "warning");
+        }
 
+        // Send to Flask
 
-    const context =
-        canvas.getContext(
-            "2d"
-        );
+        fetch(
+          "/attendance",
 
-
-    context.drawImage(
-
-        video,
-
-        0,
-
-        0
-
-    );
-
-
-    const imageData =
-        canvas.toDataURL(
-            "image/jpeg"
-        );
-
-
-    // Disable buttons
-
-    checkInBtn.disabled =
-        true;
-
-    checkOutBtn.disabled =
-        true;
-
-
-    // Loading
-
-    if (
-        action ===
-        "check_in"
-    ) {
-
-        showResult(
-            "Checking in...",
-            "warning"
-        );
-
-    }
-
-    else {
-
-        showResult(
-            "Checking out...",
-            "warning"
-        );
-
-    }
-
-
-    // Send to Flask
-
-    fetch(
-
-        "/attendance",
-
-        {
-
+          {
             method: "POST",
 
             headers: {
-
-                "Content-Type":
-                    "application/json"
-
+              "Content-Type": "application/json",
             },
 
             body: JSON.stringify({
+              action: action,
 
-                action:
-                    action,
+              image: imageData,
+            }),
+          },
+        )
+          .then(function (response) {
+            return response.json();
+          })
 
-                image:
-                    imageData
+          .then(function (data) {
+            // ==========================================
+            // CHECKED IN
+            // ==========================================
 
-            })
-
-        }
-
-    )
-
-    .then(function(response) {
-
-        return response.json();
-
-    })
-
-    .then(function(data) {
-
-
-        // ==========================================
-        // CHECKED IN
-        // ==========================================
-
-        if (
-            data.status ===
-            "checked_in"
-        ) {
-
-            showResult(
-
+            if (data.status === "checked_in") {
+              showResult(
                 data.message +
+                  " Date: " +
+                  data.date +
+                  " | Check In: " +
+                  data.check_in,
 
-                " Date: " +
-                data.date +
+                "success",
+              );
 
-                " | Check In: " +
-                data.check_in,
+              // Increase count
 
-                "success"
+              let count = parseInt(checkedInCount.innerText);
 
-            );
+              checkedInCount.innerText = count + 1;
 
+              // Update table
 
-            // Increase count
+              updateAttendanceTable(data);
+            }
 
-            let count =
-                parseInt(
-                    checkedInCount.innerText
-                );
+            // ==========================================
+            // ALREADY CHECKED IN
+            // ==========================================
+            else if (data.status === "already_checked_in") {
+              showResult(
+                data.message + " Check In: " + data.check_in,
 
+                "warning",
+              );
+            }
 
-            checkedInCount.innerText =
-                count + 1;
-
-
-            // Update table
-
-            updateAttendanceTable(
-                data
-            );
-
-        }
-
-
-        // ==========================================
-        // ALREADY CHECKED IN
-        // ==========================================
-
-        else if (
-            data.status ===
-            "already_checked_in"
-        ) {
-
-            showResult(
-
+            // ==========================================
+            // CHECKED OUT
+            // ==========================================
+            else if (data.status === "checked_out") {
+              showResult(
                 data.message +
+                  " Date: " +
+                  data.date +
+                  " | Check In: " +
+                  data.check_in +
+                  " | Check Out: " +
+                  data.check_out,
 
-                " Check In: " +
-                data.check_in,
+                "success",
+              );
 
-                "warning"
+              // Update table
 
-            );
+              updateAttendanceTable(data);
+            }
 
-        }
+            // ==========================================
+            // ALREADY CHECKED OUT
+            // ==========================================
+            else if (data.status === "already_checked_out") {
+              showResult(
+                data.message + " Check Out: " + data.check_out,
 
+                "warning",
+              );
+            }
 
-        // ==========================================
-        // CHECKED OUT
-        // ==========================================
-
-        else if (
-            data.status ===
-            "checked_out"
-        ) {
-
-            showResult(
-
-                data.message +
-
-                " Date: " +
-                data.date +
-
-                " | Check In: " +
-                data.check_in +
-
-                " | Check Out: " +
-                data.check_out,
-
-                "success"
-
-            );
-
-
-            // Update table
-
-            updateAttendanceTable(
-                data
-            );
-
-        }
-
-
-        // ==========================================
-        // ALREADY CHECKED OUT
-        // ==========================================
-
-        else if (
-            data.status ===
-            "already_checked_out"
-        ) {
-
-            showResult(
-
-                data.message +
-
-                " Check Out: " +
-                data.check_out,
-
-                "warning"
-
-            );
-
-        }
-
-
-        // ==========================================
-        // NO CHECK IN
-        // ==========================================
-
-        else if (
-            data.status ===
-            "no_check_in"
-        ) {
-
-            showResult(
-
+            // ==========================================
+            // NO CHECK IN
+            // ==========================================
+            else if (data.status === "no_check_in") {
+              showResult(
                 data.message,
 
-                "warning"
+                "warning",
+              );
+            }
 
-            );
-
-        }
-
-
-        // ==========================================
-        // NO FACE
-        // ==========================================
-
-        else if (
-            data.status ===
-            "no_face"
-        ) {
-
-            showResult(
-
+            // ==========================================
+            // NO FACE
+            // ==========================================
+            else if (data.status === "no_face") {
+              showResult(
                 data.message,
 
-                "warning"
+                "warning",
+              );
+            }
 
-            );
-
-        }
-
-
-        // ==========================================
-        // UNKNOWN
-        // ==========================================
-
-        else if (
-            data.status ===
-            "unknown"
-        ) {
-
-            showResult(
-
+            // ==========================================
+            // UNKNOWN
+            // ==========================================
+            else if (data.status === "unknown") {
+              showResult(
                 data.message,
 
-                "error"
+                "error",
+              );
+            }
 
-            );
+            // ==========================================
+            // ERROR
+            // ==========================================
+            else {
+              showResult(
+                data.message || "Something went wrong.",
 
-        }
+                "error",
+              );
+            }
+          })
 
-
-        // ==========================================
-        // ERROR
-        // ==========================================
-
-        else {
+          .catch(function (error) {
+            console.error(error);
 
             showResult(
+              "Error: " + error.message,
 
-                data.message ||
-                "Something went wrong.",
-
-                "error"
-
+              "error",
             );
+          })
 
-        }
+          .finally(function () {
+            checkInBtn.disabled = false;
 
-    })
-
-    .catch(function(error) {
-
-        console.error(
-            error
-        );
-
-        showResult(
-
-            "Error: " +
-            error.message,
-
-            "error"
-
-        );
-
-    })
-
-    .finally(function() {
-
-        checkInBtn.disabled =
-            false;
-
-        checkOutBtn.disabled =
-            false;
-
-    });
-
-}
-
-</script>
-
-
-</body>
-
+            checkOutBtn.disabled = false;
+          });
+      }
+    </script>
+  </body>
 </html>
